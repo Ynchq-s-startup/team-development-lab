@@ -1,0 +1,11 @@
+*.o
+*.swp
+*.tmp
+*~
+build/
+bin/
+.vscode/
+.idea/
+*.log
+*.exe
+app
