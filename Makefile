@@ -21,6 +21,7 @@ test: $(BUILD)/test_telemetry $(BUILD)/mission-control
 	./$(BUILD)/test_telemetry
 	./$(BUILD)/mission-control --version > $(BUILD)/version.txt
 	echo "mission-control 1.0" | cmp - $(BUILD)/version.txt
+	./$(BUILD)/mission-control --vers 2>/dev/null; test $$? -eq 2
 
 check-data:
 	./tools/verify_mission.sh data/mission.env
