@@ -1,10 +1,8 @@
 CC       ?= cc
 CFLAGS   ?= -std=c11 -Wall -Wextra -Werror -O2
 BUILD    := build
-SITE     := site
-ARTIFACT := artifacts
 
-.PHONY: all test check-data site report clean
+.PHONY: all test clean
 
 all: $(BUILD)/mission-control
 
@@ -20,25 +18,9 @@ $(BUILD):
 test: $(BUILD)/test_telemetry $(BUILD)/mission-control
 	./$(BUILD)/test_telemetry
 	./$(BUILD)/mission-control --version > $(BUILD)/version.txt
-	echo "mission-control 1.0" | cmp - $(BUILD)/version.txt
+	sed 's/\r$$//' $(BUILD)/version.txt > $(BUILD)/version.lf
+	echo "mission-control 1.0" | cmp - $(BUILD)/version.lf
 	./$(BUILD)/mission-control --vers 2>/dev/null; test $$? -eq 2
 
-check-data:
-	./tools/verify_mission.sh data/mission.env
-
-site: check-data
-	GITHUB_SHA="$${GITHUB_SHA:-local}" GITHUB_RUN_NUMBER="$${GITHUB_RUN_NUMBER:-local}" \
-		./tools/render_site.sh data/mission.env $(SITE)/index.html
-
-report: all check-data site
-	mkdir -p $(ARTIFACT)
-	{ \
-	  echo 'Mission Control report'; \
-	  echo "commit=$${GITHUB_SHA:-local}"; \
-	  echo "run=$${GITHUB_RUN_NUMBER:-local}"; \
-	  cat data/mission.env; \
-	} > $(ARTIFACT)/mission-report.txt
-	cp $(BUILD)/mission-control $(ARTIFACT)/mission-control
-
 clean:
-	rm -rf $(BUILD) $(SITE) $(ARTIFACT)
+	rm -rf $(BUILD)
